@@ -25,6 +25,16 @@ try {
     const dimensions = await page.evaluate(() => ({ width: innerWidth, document: document.documentElement.scrollWidth, broken: [...document.images].filter(i => i.getAttribute('src') && !i.naturalWidth).map(i => i.src) }));
     assert.ok(dimensions.document <= width, `Horizontal overflow at ${width}: ${dimensions.document}`);
     assert.deepEqual(dimensions.broken, []);
+    const arrows = await page.evaluate(() => ({
+      symbols: /[↗↘↙→↑]/.test(document.querySelector('main').innerText),
+      icons: [...document.querySelectorAll('.icon-arrow')].map(element => ({
+        mask: getComputedStyle(element).maskImage || getComputedStyle(element).webkitMaskImage,
+        width: element.getBoundingClientRect().width,
+      })),
+    }));
+    assert.equal(arrows.symbols, false, 'Arrows must use SVG files rather than emoji-capable text');
+    assert.ok(arrows.icons.length >= 15);
+    for (const icon of arrows.icons) { assert.ok(icon.mask.includes('/assets/icons/') && icon.mask.includes('.svg')); assert.ok(icon.width > 0); }
     if (width <= 650) {
       const cards = await page.locator('.salad-card').evaluateAll(elements => elements.map(element => { const r = element.getBoundingClientRect(); return { x:r.x, width:r.width, height:r.height }; }));
       for (const card of cards) assert.deepEqual(card, cards[0], `Salad cards must have equal size in one column at ${width}px`);
