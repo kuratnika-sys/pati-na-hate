@@ -11,7 +11,7 @@ const proc = spawn(process.execPath, ['server.mjs'], { cwd: new URL('../', impor
 const base = await new Promise((resolve, reject) => { proc.stdout.on('data', chunk => { const url = chunk.toString().match(/http:\/\/[^\s]+/); if (url) resolve(url[0]); }); proc.once('error', reject); });
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [], report = [];
@@ -21,7 +21,11 @@ try {
   await page.waitForFunction(() => document.querySelector('#connection').textContent.includes('автоматически'));
   for (const [width, height] of [[1440,1000],[768,1024],[390,844],[320,760]]) {
     await page.setViewportSize({ width, height });
-    await page.evaluate(async () => { await Promise.all([...document.images].map(image => image.decode().catch(() => {}))); });
+    await page.evaluate(async () => {
+      const images = [...document.images].filter(image => image.getAttribute('src'));
+      for (const image of images) image.loading = 'eager';
+      await Promise.all(images.map(image => image.decode()));
+    });
     const dimensions = await page.evaluate(() => ({ width: innerWidth, document: document.documentElement.scrollWidth, broken: [...document.images].filter(i => i.getAttribute('src') && !i.naturalWidth).map(i => i.src) }));
     assert.ok(dimensions.document <= width, `Horizontal overflow at ${width}: ${dimensions.document}`);
     assert.deepEqual(dimensions.broken, []);
@@ -73,7 +77,34 @@ try {
   await page.locator('#save-entry').click();
   await page.waitForFunction(() => !document.querySelector('#entry-dialog').open);
   await page.locator('[data-drink="Шампанское"]').waitFor();
-  await page.locator('#other-drinks').getByText('Лимонад').waitFor();
+  await other.reload();
+  for (const [kind, title, status] of [
+    ['salad', 'Фирменный', 'Готовит Тестовый гость'],
+    ['drink', 'Лимонад', 'Принесёт Тестовый гость · 2 бутылки'],
+  ]) {
+    for (const viewer of [page, other]) {
+      const grid = viewer.locator(`#${kind}s`);
+      const card = grid.locator(`.${kind}-card`).filter({ has: viewer.getByRole('heading', { name: title, exact: true }) });
+      await card.waitFor();
+      assert.equal(await card.locator('.status').textContent(), status);
+      await card.scrollIntoViewIfNeeded();
+      await card.locator('img').evaluate(image => image.decode());
+      assert.equal(await card.locator('img').getAttribute('src'), `/assets/${kind}-guest.webp`);
+      assert.equal(await card.locator('[data-edit]').count(), viewer === page ? 1 : 0);
+      assert.equal(await grid.locator(`:scope > :last-child [data-add="${kind}"]`).count(), 1);
+    }
+  }
+  await page.locator('[data-add="drink"]').click();
+  await page.locator('input[name=title]').fill('Морс <домашний>');
+  await page.locator('textarea[name=note]').fill('5');
+  await page.locator('#save-entry').click();
+  const mors = page.locator('.drink-card').filter({ hasText: 'Морс <домашний>' });
+  await mors.getByText('Принесёт Тестовый гость · 5 бутылок').waitFor();
+  assert.equal(await page.locator('#drinks > :last-child [data-add="drink"]').count(), 1);
+  await mors.locator('[data-edit]').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#delete-entry').click();
+  await mors.waitFor({ state: 'detached' });
   await page.locator('[data-add="activity"]').click();
   await page.locator('input[name=title]').fill('<img src=x onerror=alert(1)>');
   await page.locator('#save-entry').click();
@@ -86,7 +117,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#photo-dialog').evaluate(e => e.open), false);
   assert.deepEqual(errors, []);
-  await writeFile(path.join(root, 'ui-report.json'), JSON.stringify({ viewports: report, errors, checks: ['reserve salad', 'reload preserves owner', 'other guest sees booking', 'other guest cannot edit', 'change frees salad', 'HTML rendered as text', 'TV channels', 'photo lightbox and Escape'] }, null, 2));
+  await writeFile(path.join(root, 'ui-report.json'), JSON.stringify({ viewports: report, errors, checks: ['reserve salad', 'reload preserves owner', 'other guest sees booking', 'other guest cannot edit', 'change frees salad', 'guest cards before add buttons', 'bottle count', 'delete guest drink', 'HTML rendered as text', 'TV channels', 'photo lightbox and Escape'] }, null, 2));
   console.log('UI checks passed at 320, 390, 768, 1440 px. Screenshots saved in test-results.');
 } finally {
   if (browser) await browser.close();

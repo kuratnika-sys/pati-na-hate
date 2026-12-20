@@ -19,7 +19,9 @@ let guestName = '';
 try { guestName = localStorage.getItem('party-name') || ''; } catch {}
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const canonical = value => value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-const presetSalads = ['Оливье', 'Крабовый', 'Селёдка под шубой'];
+const presetSalads = ['Оливье', 'Крабовый', 'Селёдка под шубой'].map((title, i) => ({
+  title, image: `salad-${i + 1}.png`, hint: 'Классика новогоднего стола',
+}));
 const presetDrinks = [
   { title: 'Шампанское', image: 'drink-champagne.png', hint: 'Чтобы было что открыть под куранты' },
   { title: 'Вино', image: 'drink-wine.png', hint: 'Красное или белое — на твой вкус' },
@@ -27,24 +29,50 @@ const presetDrinks = [
 ];
 function toast(message) { $('#toast').textContent = message; $('#toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 3500); }
 function editButton(entry) { return entry.mine ? `<button class="edit-link" data-edit="${entry.id}" aria-label="Изменить: ${escape(entry.title)}">Изменить</button>` : ''; }
-function row(entry) { return `<div class="entry-row"><div><h4>${escape(entry.title)}</h4><p>${escape(entry.name)}${entry.note ? ' · ' + escape(entry.note) : ''}</p></div>${editButton(entry)}</div>`; }
+const bottleForms = { one: 'бутылка', few: 'бутылки', many: 'бутылок' };
+const plural = new Intl.PluralRules('ru');
+function drinkAmount(note) {
+  return /^\d{1,6}$/.test(note) ? `${note} ${bottleForms[plural.select(Number(note))]}` : escape(note);
+}
+function menuCard(kind, preset, entry) {
+  const { title, image, hint } = preset ?? { title: entry.title, image: `${kind}-guest.webp` };
+  const salad = kind === 'salad';
+  let status = hint;
+  let action;
+  if (entry) {
+    const name = escape(entry.name);
+    if (salad) status = preset ? `${name} принесёт` : `Готовит ${name}`;
+    else status = `Принесёт ${name}${entry.note ? ' · ' + drinkAmount(entry.note) : ''}`;
+    action = entry.mine
+      ? `<button class="button ${salad ? 'green' : 'red'}" data-edit="${escape(entry.id)}">Изменить своё</button>`
+      : '<button class="button" disabled>Уже забили</button>';
+  } else {
+    action = `<button class="button red" data-${kind}="${escape(title)}">Забить ${salad ? 'салат' : 'напиток'}</button>`;
+  }
+  return `<article class="${kind}-card">
+    <span class="eyebrow">${entry ? '✓ УЖЕ В МЕНЮ' : 'ПОКА СВОБОДЕН'}</span>
+    <img src="/assets/${image}" alt="" loading="lazy">
+    <h3>${escape(title)}</h3>
+    <p class="status">${status}</p>
+    ${action}
+  </article>`;
+}
+function menuCards(kind, presets) {
+  const bookings = new Map(entries.filter(e => e.kind === kind).map(e => [canonical(e.title), e]));
+  const cards = presets.map(preset => {
+    const key = canonical(preset.title);
+    const entry = bookings.get(key);
+    bookings.delete(key);
+    return menuCard(kind, preset, entry);
+  });
+  for (const entry of bookings.values()) {
+    cards.push(menuCard(kind, null, entry));
+  }
+  return cards.join('');
+}
 function render() {
-  const salad = title => entries.find(e => e.kind === 'salad' && canonical(e.title) === canonical(title));
-  $('#salads').innerHTML = presetSalads.map((title, i) => {
-    const entry = salad(title);
-    return `<article class="salad-card"><span class="eyebrow">${entry ? '✓ УЖЕ В МЕНЮ' : 'ПОКА СВОБОДЕН'}</span><img src="/assets/salad-${i + 1}.png" alt="${title} в салатнице"><h3>${title}</h3><p class="status">${entry ? escape(entry.name) + ' принесёт' : 'Классика новогоднего стола'}</p>${entry ? entry.mine ? `<button class="button green" data-edit="${entry.id}">Изменить своё</button>` : '<button class="button" disabled>Уже забили</button>' : `<button class="button red" data-salad="${title}">Забить салат</button>`}</article>`;
-  }).join('') + '<article class="salad-card custom"><div class="custom-mark" aria-hidden="true">+</div><h3>Свой фирменный</h3><p class="status">Тот самый, по твоему рецепту</p><button class="button green" data-add="salad">Вписать свой</button></article>' + (() => {
-    const other = entries.filter(e => e.kind === 'salad' && !presetSalads.some(title => canonical(title) === canonical(e.title)));
-    return other.length ? `<div class="custom-salads">${other.map(row).join('')}</div>` : '';
-  })();
-  const drinks = entries.filter(e => e.kind === 'drink');
-  $('#drinks').innerHTML = presetDrinks.map(({ title, image, hint }) => {
-    const booked = drinks.filter(e => canonical(e.title) === canonical(title));
-    const mine = booked.find(e => e.mine);
-    return `<article class="drink-card"><span class="eyebrow">${booked.length ? '✓ УЖЕ В МЕНЮ' : 'ПОКА СВОБОДЕН'}</span><img src="/assets/${image}" alt="${title} — новогодняя фотографическая вырезка" loading="lazy"><h3>${title}</h3><p class="status">${booked.length ? booked.map(e => escape(e.name) + (e.note ? ' · ' + escape(e.note) : '')).join('<br>') : hint}</p>${mine ? `<button class="button red" data-edit="${mine.id}">Изменить своё</button>` : booked.length ? '<button class="button" disabled>Уже забили</button>' : `<button class="button red" data-drink="${title}">Забить напиток</button>`}</article>`;
-  }).join('') + '<article class="drink-card custom"><span class="custom-mark" aria-hidden="true">+</span><h3>Свой напиток</h3><p class="status">Что-нибудь ещё на общий стол</p><button class="button red" data-add="drink">Вписать свой</button></article>';
-  const otherDrinks = drinks.filter(e => !presetDrinks.some(preset => canonical(preset.title) === canonical(e.title)));
-  $('#other-drinks').innerHTML = otherDrinks.map(row).join('');
+  $('#salads').innerHTML = menuCards('salad', presetSalads) + '<article class="salad-card custom"><div class="custom-mark" aria-hidden="true">+</div><h3>Свой фирменный</h3><p class="status">Тот самый, по твоему рецепту</p><button class="button green" data-add="salad">Вписать свой</button></article>';
+  $('#drinks').innerHTML = menuCards('drink', presetDrinks) + '<article class="drink-card custom"><span class="custom-mark" aria-hidden="true">+</span><h3>Свой напиток</h3><p class="status">Что-нибудь ещё на общий стол</p><button class="button red" data-add="drink">Вписать свой</button></article>';
   $('#activity-list').innerHTML = '<article class="activity-card host"><span class="eyebrow">★ УЖЕ В ПРОГРАММЕ</span><h3>Новогодний супер-мега-гипер-секси-квиз</h3><p>Для друзей. С подарками.<br>Всё серьёзно, готовьтесь!</p><div class="activity-by">ОТ НАСТИ ♥</div></article>' + entries.filter(e => e.kind === 'activity').map(e => `<article class="activity-card"><span class="eyebrow">ЕЩЁ ОДИН ПЛАН НА ВЕЧЕР</span><h3>${escape(e.title)}</h3>${e.note ? `<p>${escape(e.note)}</p>` : ''}<div class="activity-by"><span>${escape(e.name)}</span>${editButton(e)}</div></article>`).join('') + '<button class="activity-card add" data-add="activity"><b>Записать свой движ</b></button>';
   if (!bookingsEnabled) {
     document.querySelectorAll('[data-salad],[data-drink],[data-add]').forEach(button => { button.disabled = true; button.title = 'Общая запись скоро появится'; });
@@ -77,7 +105,8 @@ function openEntry(kind, title = '', entry = null) {
   form.elements.title.placeholder = { salad: 'Твой фирменный салат', drink: 'Сок, шампанское, что-нибудь ещё…', activity: 'Например, музыкальное лото' }[kind];
   form.elements.note.value = entry?.note || '';
   $('#note-label').hidden = kind === 'salad';
-  $('#note-label-text').textContent = kind === 'drink' ? 'Сколько? Или другие подробности' : 'Пара слов о затее, если хочется';
+  form.elements.note.placeholder = kind === 'drink' ? 'Например, 2 бутылки по 0,5 л' : 'Пара слов';
+  $('#note-label-text').textContent = kind === 'drink' ? 'Сколько бутылок? Или другие подробности' : 'Пара слов о затее, если хочется';
   $('#form-error').textContent = ''; $('#save-entry').textContent = entry || current.id ? 'Сохранить' : 'Забить!';
   $('#delete-entry').hidden = !entry; dialog.showModal();
 }
