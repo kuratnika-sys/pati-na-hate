@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +8,8 @@ const destination = path.join(root, '_site');
 const rawBase = process.env.PAGES_BASE_PATH || '/pati-na-hate';
 const base = rawBase === '/' ? '' : '/' + rawBase.replace(/^\/+|\/+$/g, '');
 if (!/^\/[a-zA-Z0-9/_-]*$/.test(base || '/')) throw new Error('Invalid Pages base path');
+if (path.dirname(destination) !== root || path.basename(destination) !== '_site') throw new Error('Unsafe build output path');
+await rm(destination, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
 await cp(source, destination, { recursive: true });
 async function rewrite(directory) {

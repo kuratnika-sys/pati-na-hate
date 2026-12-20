@@ -221,12 +221,5 @@ footer{border-top:1px solid #fff1d833}
 .hero-v2 .hero-bottom .button span{font-size:16px;line-height:1}
 #copy-address{gap:10px}
 #copy-address span{font-size:16px;line-height:1}
-.icon-arrow{display:inline-block;width:16px;height:16px;flex:none;vertical-align:-.12em;background-color:currentColor;-webkit-mask:var(--arrow-image) center/contain no-repeat;mask:var(--arrow-image) center/contain no-repeat}
-.arrow-up-right{--arrow-image:url('/assets/icons/arrow-up-right.svg')}
-.arrow-down-right{--arrow-image:url('/assets/icons/arrow-down-right.svg')}
-.arrow-down-left{--arrow-image:url('/assets/icons/arrow-down-left.svg')}
-.arrow-right{--arrow-image:url('/assets/icons/arrow-right.svg')}
-.arrow-up{--arrow-image:url('/assets/icons/arrow-up.svg')}
-.collage-note .icon-arrow{width:5cqw;height:5cqw}
 .section .button,dialog .button,.hero-v2 .hero-bottom .button{gap:10px}
 .section .activity-card.add b{display:inline-flex;align-items:center;gap:10px}
