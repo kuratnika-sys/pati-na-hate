@@ -1,0 +1,13 @@
+# Первый экран, версия 2
+
+Коллаж: `public/assets/hero-collage-v2.png`. Подготовлен встроенным инструментом `imagegen` на прозрачном фоне из двух предоставленных пользователем изображений. Исходник с предметами: `codex-clipboard-f5ec994f-de92-4973-ae67-f9d672ced324.png`; композиционный референс: `codex-clipboard-094ea0a6-2d8d-44f0-a6d6-c31077e6d7d9.png`.
+
+Текст, буквы и дата реализованы отдельно в HTML/CSS (`public/index.html`, `public/hero-v2.css`). На первом экране установлено условное время 17:00; нижний блок места встречи приведён в соответствие.
+
+## Финальный промпт встроенного инструмента
+
+Create one transparent-background website collage asset, portrait ratio 4:5, NO TEXT, NO LETTERS, NO NUMBERS anywhere. Input 1 is the source of specific photographed objects. Extract and closely preserve the exact appearance of its foil-wrapped Ded Moroz/Santa chocolate figure, furry brown ushanka hat from upper left, pair of striped knitted mittens joined by red cord from bottom left, and golden walnut-shaped condensed-milk cookies from top right. Also use its photographic decorated Christmas tree in the centre. Input 2 is ONLY the composition and paper scrapbook style reference: central Christmas tree, black and white mirrored disco ball upper left, red star on top of tree, scattered small red cut-paper stars, dimensional paper cutout layering. Arrange large photographic tree from x25% to 77%, y8% to 96%; disco ball upper left x8%-40% y3%-34%; leave upper right x65%-100% y0%-30% completely transparent for separate HTML date. Put source Santa chocolate tilted slightly on left tree at x12%-33% y37%-65%, fur hat lower left x4%-33% y68%-88%, source knitted striped mittens and cord middle right x65%-94% y40%-75%, cookies lower right x70%-98% y77%-96%. Thin cream paper cutout contours around hat Santa mittens cookies, realistic printed-paper shadows, slightly aged printed photographic grain. Red dimensional five-point star at tree top x51% y4%. Sparse small red paper stars in side negative space. Preserve source objects faithfully, no substitutions. NO typography, banners, captions, logos, hands, radio, gift box, people, frames, or background paper. Only the described scene on genuine transparent alpha. Objects must be fully in frame. Asset intended to sit above a separate two-line cut-paper headline.
+
+## Проверка
+
+Браузерный прогон `node tools/verify-ui.mjs` прошёл на ширинах 320, 390, 768 и 1440 px. Проверены загрузка изображений, отсутствие горизонтальной прокрутки, сохранение/изменение салата, права между браузерами, фотоальбом и телевизор. Снимки первого экрана: `test-results/hero-390.png` и `test-results/hero-1440.png`.

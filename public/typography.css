@@ -1,0 +1,38 @@
+@font-face{font-family:Huninn;src:url('/assets/fonts/huninn-regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Merriweather;src:url('/assets/fonts/merriweather-regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Merriweather;src:url('/assets/fonts/merriweather-bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Merriweather;src:url('/assets/fonts/merriweather-italic.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Shantell Sans';src:url('/assets/fonts/shantell-sans-regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+
+/* Main copy: 16 CSS pixels at every viewport. */
+body{font-family:Huninn;font-size:16px}
+button,input,textarea,.topbar nav,.button,.section .activity-card.add b{font-family:Huninn}
+.section .dress-copy>p:not(.small-note),
+.section .section-copy p,
+.section .drink-intro p,
+.section .tv-wrap .plan-intro,
+.section .evening-plan article p,
+.section .activity-card>p,
+.location .address,
+.location>.address+p{font-family:Huninn;font-size:16px;line-height:1.6}
+dialog input,dialog textarea{font-size:16px}
+
+h1,h2,h3,h4,.wordmark,.section h2,.section h3,.entry-row h4,dialog h2,.sony-tv .tv-screen strong{font-family:Merriweather}
+.party-title .ransom-row i{font-family:Merriweather}
+.party-title .prefix{font-family:Merriweather}
+.section-heading .handwritten,.location>.eyebrow{font-family:'Shantell Sans';font-weight:400}
+
+/* Keep the identical salad/drink cards spacious with the larger body font. */
+.activity-card{min-height:290px}
+.section .activity-card.add{min-height:58px}
+@media(max-width:650px){
+  .section .dress-copy>p:not(.small-note),
+  .section .section-copy p,
+  .section .drink-intro p,
+  .section .tv-wrap .plan-intro,
+  .section .evening-plan article p,
+  .section .activity-card>p,
+  .location .address,
+  .location>.address+p{font-size:16px}
+}
+.evening-plan time,.collage-date{font-family:Merriweather}
