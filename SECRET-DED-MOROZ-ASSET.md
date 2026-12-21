@@ -1,0 +1,7 @@
+# Тайный Дед Мороз
+
+Файл: `public/assets/secret-ded-moroz.png`. Встроенный инструмент `imagegen`, прозрачный фон. Референс — уже согласованный `public/assets/hero-collage-v2.png`. Используется в блоке после движей, с надзаголовком «движ от Тани».
+
+## Финальный промпт
+
+Create one isolated photographic paper-cutout asset for a Russian home New Year scrapbook website. From the provided collage, extract and faithfully preserve ONLY the foil-wrapped chocolate Ded Moroz figure on the left: friendly white-bearded Santa, traditional red robe with gold floral ornament, white fur trim, gold ribbon bow around the waist. Recreate that exact nostalgic chocolate wrapper object as a large complete standalone figure, upright with a slight playful 7-degree lean. Add a thin uneven warm cream scissor-cut paper outline and very small paper shadow, realistic crinkled foil texture, subtly aged flash-photograph print grain, matching the source collage exactly in warmth and style. Place two small cream/red wrapped gift boxes by his feet and two tiny red cut-paper five-point stars beside him to suit a Secret Santa gift exchange section. Portrait composition 3:4, complete figure and gifts fully visible, compact and centered with transparent margins. Genuine transparent alpha background, no background wash, no tree, disco ball, mittens, hat, cookies, people, hands, labels, letters or headline text. Photographic realism, no illustration or vector rendering. Asset should look like a nostalgic chocolate Santa cut out and taped into a family holiday scrapbook.
