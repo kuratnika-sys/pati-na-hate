@@ -271,3 +271,8 @@ footer{border-top:1px solid #fff1d833}
   .secret-santa .santa-figure{grid-column:1;grid-row:3}
   .secret-santa .santa-note{grid-column:2;grid-row:2/4}
 }
+.ticker{width:100%;text-align:left}
+.ticker .ticker-track{display:flex;width:max-content;white-space:nowrap;animation:ticker-loop 60s linear infinite;will-change:transform}
+.ticker .ticker-group{display:flex;flex:0 0 auto;justify-content:space-around;min-width:100vw;width:max-content;white-space:nowrap;animation:none}
+.ticker-item{flex:none;padding-right:1.5em}
+@keyframes ticker-loop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
