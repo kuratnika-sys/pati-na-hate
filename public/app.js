@@ -149,5 +149,21 @@ $('#copy-address').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText('Санкт-Петербург, Институтский проспект, дом 27, кв. 6'); toast('Адрес скопирован. До встречи!'); }
   catch { toast('Санкт-Петербург, Институтский проспект, дом 27, кв. 6'); }
 });
-render(); load(); setInterval(() => { if (!document.hidden && !busy) load(); }, 4000);
+render();
+const initialContentReady = Promise.all([load(), document.fonts.ready]);
+const santaHashes = new Set(['#santa-title', '#secret-ded-moroz']);
+async function revealSanta(behavior = 'instant') {
+  await initialContentReady;
+  if (!santaHashes.has(location.hash)) return;
+  if (location.hash !== '#santa-title') history.replaceState(null, '', '#santa-title');
+  $('#santa-title').scrollIntoView({ block: 'start', behavior });
+}
+document.querySelector('header a[href="#santa-title"]').addEventListener('click', event => {
+  event.preventDefault();
+  if (location.hash !== '#santa-title') history.pushState(null, '', '#santa-title');
+  revealSanta(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+});
+if (santaHashes.has(location.hash)) revealSanta();
+window.addEventListener('hashchange', () => { if (santaHashes.has(location.hash)) revealSanta(); });
+setInterval(() => { if (!document.hidden && !busy) load(); }, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
